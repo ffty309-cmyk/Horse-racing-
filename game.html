@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Live Horse Racing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .game-container {
+            width: 100%;
+            height: 100%;
+            max-width: 607px;
+            max-height: 1080px;
+            margin: 0 auto;
+            position: relative;
+            background: linear-gradient(180deg, 
+                #1a5c1a 0%, 
+                #228B22 50%, 
+                #1a5c1a 100%
+            );
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            height: 80px;
+            background: linear-gradient(135deg, #ff0050 0%, #00f2ea 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 900;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Race Track Area */
+        .track-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Grass Pattern */
+        .grass-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                #2d8c2d 0px,
+                #2d8c2d 20px,
+                #34a534 20px,
+                #34a534 40px
+            );
+            animation: grassMove 2s linear infinite;
+        }
+
+        @keyframes grassMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 40px; }
+        }
+
+        /* Lanes Container */
+        .lanes-container {
+            position: absolute;
+            top: 80px;
+            bottom: 0;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Individual Lane */
+        .lane {
+            flex: 1;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .lane::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255,255,255,0.05) 0px,
+                rgba(255,255,255,0.05) 30px,
+                rgba(0,0,0,0.05) 30px,
+                rgba(0,0,0,0.05) 60px
+            );
+        }
+
+        .lane-1 { background: linear-gradient(180deg, rgba(255,0,80,0.2) 0%, rgba(255,0,80,0.1) 100%); }
+        .lane-2 { background: linear-gradient(180deg, rgba(0,242,234,0.2) 0%, rgba(0,242,234,0.1) 100%); }
+        .lane-3 { background: linear-gradient(180deg, rgba(66,165,245,0.2) 0%, rgba(66,165,245,0.1) 100%); }
+        .lane-4 { background: linear-gradient(180deg, rgba(255,152,0,0.2) 0%, rgba(255,152,0,0.1) 100%); }
+
+        /* Lane Labels */
+        .lane-label {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 5;
+        }
+
+        .lane-number {
+            font-size: 2rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .lane-gift {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            background: rgba(0,0,0,0.6);
+            padding: 4px 8px;
+            border-radius: 12px;
+            margin-top: 4px;
+            white-space: nowrap;
+        }
+
+        /* Finish Line */
+        .finish-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: repeating-linear-gradient(
+                90deg,
+                #000 0px,
+                #000 20px,
+                #fff 20px,
+                #fff 40px
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .finish-text {
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            color: #000;
+            font-size: 1.5rem;
+            font-weight: 900;
+            padding: 8px 20px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        /* Horse Container */
+        .horse {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 70px;
+            transition: bottom 0.3s ease-out;
+            z-index: 5;
+        }
+
+        /* Horse SVG Styles */
+        .horse svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(3px 3px 5px rgba(0,0,0,0.5));
+        }
+
+        .horse-1 svg { fill: #ff0050; }
+        .horse-2 svg { fill: #00f2ea; }
+        .horse-3 svg { fill: #42a5f5; }
+        .horse-4 svg { fill: #ff9800; }
+
+        /* Progress Indicators */
+        .progress-bar {
+            position: absolute;
+            top: 85px;
+            width: 8px;
+            height: calc(100% - 95px);
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            right: 3px;
+        }
+
+        .progress-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: rgba(255,255,255,0.8);
+            border-radius: 4px;
+            transition: height 0.3s ease-out;
+        }
+
+        /* Winner Overlay */
+        .winner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .winner-overlay.active {
+            display: flex;
+            animation: flashIn 0.5s ease-out;
+        }
+
+        @keyframes flashIn {
+            0% { opacity: 0; transform: scale(1.2); }
+            50% { opacity: 1; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .winner-banner {
+            background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+            padding: 30px 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(255,215,0,0.8);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .winner-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #000;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .winner-lane {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .winner-gift {
+            font-size: 1.2rem;
+            color: #555;
+            margin-top: 5px;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 3px solid #ff0050;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            max-width: 120px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            max-width: none;
+        }
+
+        .btn-rose {
+            background: linear-gradient(135deg, #ff0050 0%, #ff3366 100%);
+            color: white;
+        }
+
+        .btn-tiktok {
+            background: linear-gradient(135deg, #00f2ea 0%, #ff0050 100%);
+            color: white;
+        }
+
+        .btn-icecream {
+            background: linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%);
+            color: white;
+        }
+
+        .btn-chili {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+        }
+
+        /* Status Display */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: #aaa;
+        }
+
+        /* Gift Pop Animation */
+        .gift-pop {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+            animation: popUp 1s ease-out forwards;
+            z-index: 50;
+        }
+
+        @keyframes popUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-100px) scale(1.5); }
+        }
+
+        /* Lane Glow Effect */
+        .lane-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .lane-1 .lane-glow { background: radial-gradient(ellipse at center, rgba(255,0,80,0.4) 0%, transparent 70%); }
+        .lane-2 .lane-glow { background: radial-gradient(ellipse at center, rgba(0,242,234,0.4) 0%, transparent 70%); }
+        .lane-3 .lane-glow { background: radial-gradient(ellipse at center, rgba(66,165,245,0.4) 0%, transparent 70%); }
+        .lane-4 .lane-glow { background: radial-gradient(ellipse at center, rgba(255,152,0,0.4) 0%, transparent 70%); }
+
+        .lane.boosted .lane-glow {
+            opacity: 1;
+        }
+
+        /* Responsive scaling */
+        @media (max-height: 800px) {
+            .header { height: 60px; }
+            .header h1 { font-size: 1.4rem; }
+            .finish-line { height: 60px; }
+            .finish-text { font-size: 1.2rem; padding: 6px 15px; }
+            .lanes-container { top: 60px; }
+            .progress-bar { top: 65px; height: calc(100% - 75px); }
+            .horse { width: 55px; height: 55px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏇 Horse Race 🏇</h1>
+        </div>
+
+        <!-- Race Track -->
+        <div class="track-area">
+            <div class="grass-pattern"></div>
+            
+            <div class="lanes-container">
+                <!-- Lane 1 - Rose -->
+                <div class="lane lane-1" id="lane-1">
+                    <div class="lane-glow"></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-1"></div>
+                    </div>
+                    <div class="horse horse-1" id="horse-1">
+                        <svg viewBox="0 0 100 100" xmlns="[w3.org](http://www.w3.org/2000/svg)">
+                            <ellipse cx="50" cy="55" rx="35" ry="30"/>
+                            <ellipse cx="75" cy="35" rx="20" ry="25"/>
+                            <polygon points="85,15 95,5 90,25"/>
+                            <polygon points="70,15 60,5 65,25"/>
+                            <circle cx="82" cy="30" r="4" fill="#000"/>
+                            <ellipse cx="90" cy="40" rx="8" ry="5" fill="#ff6b6b"/>
+                            <rect x="25" y="75" width="8" height="20" rx="3"/>
+                            <rect x="40" y="75" width="8" height="20" rx="3"/>
+                            <rect x="55" y="75" width="8" height="20" rx="3"/>
+                            <rect x="70" y="75" width="8" height="20" rx="3"/>
+                            <path d="M15,55 Q0,50 5,65 Q10,75 20,70" fill="#ff6b6b"/>
+                        </svg>
+                    </div>
+                    <div class="lane-label">
+                        <div class="lane-number">1</div>
+                        <div class="lane-gift">🌹 ROSE</div>
+                    </div>
+                </div>
+
+                <!-- Lane 2 - TikTok -->
+                <div class="lane lane-2" id="lane-2">
+                    <div class="lane-glow"></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-2"></div>
+                    </div>
+                    <div class="horse horse-2" id="horse-2">
+                        <svg viewBox="0 0 100 100" xmlns="[w3.org](http://www.w3.org/2000/svg)">
+                            <ellipse cx="50" cy="55" rx="35" ry="30"/>
+                            <ellipse cx="75" cy="35" rx="20" ry="25"/>
+                            <polygon points="85,15 95,5 90,25"/>
+                            <polygon points="70,15 60,5 65,25"/>
+                            <circle cx="82" cy="30" r="4" fill="#000"/>
+                            <ellipse cx="90" cy="40" rx="8" ry="5" fill="#00d4ff"/>
+                            <rect x="25" y="75" width="8" height="20" rx="3"/>
+                            <rect x="40" y="75" width="8" height="20" rx="3"/>
+                            <rect x="55" y="75" width="8" height="20" rx="3"/>
+                            <rect x="70" y="75" width="8" height="20" rx="3"/>
+                            <path d="M15,55 Q0,50 5,65 Q10,75 20,70" fill="#00d4ff"/>
+                        </svg>
+                    </div>
+                    <div class="lane-label">
+                        <div class="lane-number">2</div>
+                        <div class="lane-gift">🎵 TIKTOK</div>
+                    </div>
+                </div>
+
+                <!-- Lane 3 - Ice Cream -->
+                <div class="lane lane-3" id="lane-3">
+                    <div class="lane-glow"></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-3"></div>
+                    </div>
+                    <div class="horse horse-3" id="horse-3">
+                        <svg viewBox="0 0 100 100" xmlns="[w3.org](http://www.w3.org/2000/svg)">
+                            <ellipse cx="50" cy="55" rx="35" ry="30"/>
+                            <ellipse cx="75" cy="35" rx="20" ry="25"/>
+                            <polygon points="85,15 95,5 90,25"/>
+                            <polygon points="70,15 60,5 65,25"/>
+                            <circle cx="82" cy="30" r="4" fill="#000"/>
+                            <ellipse cx="90" cy="40" rx="8" ry="5" fill="#64b5f6"/>
+                            <rect x="25" y="75" width="8" height="20" rx="3"/>
+                            <rect x="40" y="75" width="8" height="20" rx="3"/>
+                            <rect x="55" y="75" width="8" height="20" rx="3"/>
+                            <rect x="70" y="75" width="8" height="20" rx="3"/>
+                            <path d="M15,55 Q0,50 5,65 Q10,75 20,70" fill="#64b5f6"/>
+                        </svg>
+                    </div>
+                    <div class="lane-label">
+                        <div class="lane-number">3</div>
+                        <div class="lane-gift">🍦 ICE CREAM</div>
+                    </div>
+                </div>
+
+                <!-- Lane 4 - Chili -->
+                <div class="lane lane-4" id="lane-4">
+                    <div class="lane-glow"></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-4"></div>
+                    </div>
+                    <div class="horse horse-4" id="horse-4">
+                        <svg viewBox="0 0 100 100" xmlns="[w3.org](http://www.w3.org/2000/svg)">
+                            <ellipse cx="50" cy="55" rx="35" ry="30"/>
+                            <ellipse cx="75" cy="35" rx="20" ry="25"/>
+                            <polygon points="85,15 95,5 90,25"/>
+                            <polygon points="70,15 60,5 65,25"/>
+                            <circle cx="82" cy="30" r="4" fill="#000"/>
+                            <ellipse cx="90" cy="40" rx="8" ry="5" fill="#ffb74d"/>
+                            <rect x="25" y="75" width="8" height="20" rx="3"/>
+                            <rect x="40" y="75" width="8" height="20" rx="3"/>
+                            <rect x="55" y="75" width="8" height="20" rx="3"/>
+                            <rect x="70" y="75" width="8" height="20" rx="3"/>
+                            <path d="M15,55 Q0,50 5,65 Q10,75 20,70" fill="#ffb74d"/>
+                        </svg>
+                    </div>
+                    <div class="lane-label">
+                        <div class="lane-number">4</div>
+                        <div class="lane-gift">🌶️ CHILI</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Finish Line -->
+            <div class="finish-line">
+                <div class="finish-text">🏁 FINISH 🏁</div>
+            </div>
+
+            <!-- Winner Overlay -->
+            <div class="winner-overlay" id="winner-overlay">
+                <div class="winner-banner" id="winner-banner">
+                    <div class="winner-title">🏆 WINNER! 🏆</div>
+                    <div class="winner-lane" id="winner-lane-text">Lane 1</div>
+                    <div class="winner-gift" id="winner-gift-text">🌹 Rose Team Wins!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="status-bar">
+                <span id="race-status">Status: Ready</span>
+                <span id="race-time">Time: 0:00</span>
+            </div>
+            <div class="control-row">
+                <button class="btn btn-reset" onclick="resetRace()">🔄 Reset / Start Race</button>
+            </div>
+            <div class="control-row">
+                <button class="btn btn-rose" onclick="window.triggerRose()">+ Rose</button>
+                <button class="btn btn-tiktok" onclick="window.triggerTikTok()">+ TikTok</button>
+                <button class="btn btn-icecream" onclick="window.triggerIceCream()">+ Ice Cream</button>
+                <button class="btn btn-chili" onclick="window.triggerChili()">+ Chili</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const TRACK_LENGTH = 1000;
+        const GIFT_BOOST = 3;
+        const RUBBER_BAND_THRESHOLD = 150;
+        const BASE_SPEED_MIN = 0.3;
+        const BASE_SPEED_MAX = 1.2;
+
+        const giftInfo = {
+            1: { emoji: '🌹', name: 'Rose' },
+            2: { emoji: '🎵', name: 'TikTok' },
+            3: { emoji: '🍦', name: 'Ice Cream' },
+            4: { emoji: '🌶️', name: 'Chili' }
+        };
+
+        let horses = {
+            1: { position: 0, element: null, progress: null, lane: null },
+            2: { position: 0, element: null, progress: null, lane: null },
+            3: { position: 0, element: null, progress: null, lane: null },
+            4: { position: 0, element: null, progress: null, lane: null }
+        };
+
+        let raceActive = false;
+        let raceStartTime = null;
+        let baseSpeedInterval = null;
+        let timerInterval = null;
+        let winner = null;
+
+        // Initialize elements
+        function init() {
+            for (let i = 1; i <= 4; i++) {
+                horses[i].element = document.getElementById(`horse-${i}`);
+                horses[i].progress = document.getElementById(`progress-${i}`);
+                horses[i].lane = document.getElementById(`lane-${i}`);
+            }
+            updateAllPositions();
+        }
+
+        // Calculate position percentage for display
+        function getPositionPercent(position) {
+            return Math.min((position / TRACK_LENGTH) * 100, 100);
+        }
+
+        // Update horse visual position
+        function updateHorsePosition(horseNum) {
+            const horse = horses[horseNum];
+            const trackArea = document.querySelector('.lanes-container');
+            const trackHeight = trackArea.offsetHeight - 160; // Account for finish line and labels
+            const percent = getPositionPercent(horse.position);
+            const bottomPos = 80 + (percent / 100) * trackHeight;
+            
+            horse.element.style.bottom = `${bottomPos}px`;
+            horse.progress.style.height = `${percent}%`;
+        }
+
+        // Update all horse positions
+        function updateAllPositions() {
+            for (let i = 1; i <= 4; i++) {
+                updateHorsePosition(i);
+            }
+        }
+
+        // Get the minimum position (for rubber-banding calculation)
+        function getMinPosition() {
+            return Math.min(...Object.values(horses).map(h => h.position));
+        }
+
+        // Get the maximum position
+        function getMaxPosition() {
+            return Math.max(...Object.values(horses).map(h => h.position));
+        }
+
+        // Calculate rubber-band multiplier
+        function getRubberBandMultiplier(horseNum) {
+            const minPos = getMinPosition();
+            const horsePos = horses[horseNum].position;
+            const lead = horsePos - minPos;
+            
+            if (lead > RUBBER_BAND_THRESHOLD) {
+                // Diminishing returns: reduce effectiveness the further ahead
+                const excess = lead - RUBBER_BAND_THRESHOLD;
+                const penalty = Math.min(excess / 200, 0.7); // Max 70% reduction
+                return 1 - penalty;
+            }
+            return 1;
+        }
+
+        // Boost a horse (from gift)
+        function boostHorse(horseNum) {
+            if (!raceActive || winner) return;
+            
+            const multiplier = getRubberBandMultiplier(horseNum);
+            const boost = GIFT_BOOST * multiplier;
+            horses[horseNum].position += boost;
+            
+            // Visual feedback
+            showGiftPop(horseNum);
+            flashLane(horseNum);
+            
+            updateHorsePosition(horseNum);
+            checkWinner();
+        }
+
+        // Show gift pop animation
+        function showGiftPop(horseNum) {
+            const lane = horses[horseNum].lane;
+            const pop = document.createElement('div');
+            pop.className = 'gift-pop';
+            pop.textContent = giftInfo[horseNum].emoji;
+            pop.style.left = '50%';
+            pop.style.top = '40%';
+            pop.style.transform = 'translateX(-50%)';
+            lane.appendChild(pop);
+            
+            setTimeout(() => pop.remove(), 1000);
+        }
+
+        // Flash lane effect
+        function flashLane(horseNum) {
+            const lane = horses[horseNum].lane;
+            lane.classList.add('boosted');
+            setTimeout(() => lane.classList.remove('boosted'), 300);
+        }
+
+        // Base speed tick (passive movement)
+        function baseSpeedTick() {
+            if (!raceActive || winner) return;
+            
+            for (let i = 1; i <= 4; i++) {
+                const baseSpeed = BASE_SPEED_MIN + Math.random() * (BASE_SPEED_MAX - BASE_SPEED_MIN);
+                const multiplier = getRubberBandMultiplier(i);
+                horses[i].position += baseSpeed * multiplier;
+            }
+            
+            updateAllPositions();
+            checkWinner();
+        }
+
+        // Check for winner
+        function checkWinner() {
+            for (let i = 1; i <= 4; i++) {
+                if (horses[i].position >= TRACK_LENGTH && !winner) {
+                    winner = i;
+                    endRace(i);
+                    return;
+                }
+            }
+        }
+
+        // End the race
+        function endRace(winningHorse) {
+            raceActive = false;
+            clearInterval(baseSpeedInterval);
+            clearInterval(timerInterval);
+            
+            // Update status
+            document.getElementById('race-status').textContent = `Winner: Lane ${winningHorse}!`;
+            
+            // Show winner overlay
+            const overlay = document.getElementById('winner-overlay');
+            document.getElementById('winner-lane-text').textContent = `Lane ${winningHorse}`;
+            document.getElementById('winner-gift-text').textContent = 
+                `${giftInfo[winningHorse].emoji} ${giftInfo[winningHorse].name} Team Wins!`;
+            
+            // Set banner color based on winner
+            const banner = document.getElementById('winner-banner');
+            const colors = {
+                1: 'linear-gradient(135deg, #ff0050 0%, #ff6b6b 100%)',
+                2: 'linear-gradient(135deg, #00f2ea 0%, #ff0050 100%)',
+                3: 'linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%)',
+                4: 'linear-gradient(135deg, #ff9800 0%, #f57c00 100%)'
+            };
+            banner.style.background = colors[winningHorse];
+            
+            overlay.classList.add('active');
+            
+            // Trigger confetti
+            createConfetti(winningHorse);
+        }
+
+        // Create confetti effect
+        function createConfetti(winningLane) {
+            const overlay = document.getElementById('winner-overlay');
+            const colors = {
+                1: ['#ff0050', '#ff6b6b', '#ffccd5'],
+                2: ['#00f2ea', '#ff0050', '#ffffff'],
+                3: ['#42a5f5', '#1e88e5', '#bbdefb'],
+                4: ['#ff9800', '#f57c00', '#ffe0b2']
+            };
+            
+            const confettiColors = colors[winningLane];
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-20px';
+                    confetti.style.backgroundColor = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.width = (5 + Math.random() * 10) + 'px';
+                    confetti.style.height = (5 + Math.random() * 10) + 'px';
+                    
+                    const duration = 2 + Math.random() * 2;
+                    const rotation = Math.random() * 720 - 360;
+                    const drift = Math.random() * 200 - 100;
+                    
+                    confetti.style.animation = `none`;
+                    confetti.style.transition = `all ${duration}s ease-out`;
+                    
+                    overlay.appendChild(confetti);
+                    
+                    requestAnimationFrame(() => {
+                        confetti.style.opacity = '1';
+                        confetti.style.transform = `translateY(${window.innerHeight + 50}px) translateX(${drift}px) rotate(${rotation}deg)`;
+                    });
+                    
+                    setTimeout(() => confetti.remove(), duration * 1000);
+                }, i * 30);
+            }
+        }
+
+        // Update timer display
+        function updateTimer() {
+            if (!raceStartTime) return;
+            const elapsed = Math.floor((Date.now() - raceStartTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('race-time').textContent = 
+                `Time: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Reset/Start race
+        function resetRace() {
+            // Clear any existing intervals
+            clearInterval(baseSpeedInterval);
+            clearInterval(timerInterval);
+            
+            // Reset state
+            winner = null;
+            raceActive = true;
+            raceStartTime = Date.now();
+            
+            // Reset horse positions
+            for (let i = 1; i <= 4; i++) {
+                horses[i].position = 0;
+            }
+            
+            // Hide winner overlay
+            document.getElementById('winner-overlay').classList.remove('active');
+            
+            // Update display
+            document.getElementById('race-status').textContent = 'Status: Racing!';
+            updateAllPositions();
+            
+            // Start base speed (every second)
+            baseSpeedInterval = setInterval(baseSpeedTick, 1000);
+            
+            // Start timer
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // Global trigger functions for TikFinity integration
+        window.triggerRose = function() {
+            boostHorse(1);
+        };
+
+        window.triggerTikTok = function() {
+            boostHorse(2);
+        };
+
+        window.triggerIceCream = function() {
+            boostHorse(3);
+        };
+
+        window.triggerChili = function() {
+            boostHorse(4);
+        };
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+        
+        // Handle window resize
+        window.addEventListener('resize', updateAllPositions);
+    </script>
+</body>
+</html>
